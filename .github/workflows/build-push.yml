@@ -1,0 +1,47 @@
+name: Build and Push Docker Images
+on:
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  OWNER: dstorey87
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: read
+    steps:
+      - name: Checkout private repo
+        uses: actions/checkout@v4
+        with:
+          repository: dstorey87/techdrop
+          token: ${{ secrets.PAT_TOKEN }}
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.PAT_TOKEN }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ghcr.io/dstorey87/techdrop-api:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/dstorey87/techdrop-images
+
+      - name: Build and push Workers image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile.workers
+          push: true
+          tags: ghcr.io/dstorey87/techdrop-workers:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/dstorey87/techdrop-images
