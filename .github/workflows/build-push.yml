@@ -19,12 +19,12 @@ jobs:
           repository: dstorey87/techdrop
           token: ${{ secrets.PAT_TOKEN }}
 
-      - name: Log in to ghcr.io
+      - name: Log in to ghcr.io with GITHUB_TOKEN
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.PAT_TOKEN }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push API image
         uses: docker/build-push-action@v5
